@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Magecube_InstantSearch::rules"
+             title="Search Merchandising"
+             translate="title"
+             module="Magecube_InstantSearch"
+             sortOrder="85"
+             parent="Magento_Catalog::catalog"
+             action="magecube_search/rule/index"
+             resource="Magecube_InstantSearch::rules"/>
+    </menu>
+</config>

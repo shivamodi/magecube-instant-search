@@ -1,0 +1,30 @@
+{
+    "name": "magecube/module-instant-search",
+    "description": "OpenSearch instant search for Hyva: autocomplete, typo tolerance, and merchandising.",
+    "type": "magento2-module",
+    "license": [
+        "OSL-3.0",
+        "AFL-3.0"
+    ],
+    "version": "1.0.0",
+    "require": {
+        "php": ">=8.2",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-search": "*",
+        "magento/module-search": "*",
+        "magento/module-open-search": "*",
+        "magento/module-backend": "*"
+    },
+    "suggest": {
+        "magecube/module-shop-by-brand": "Adds brand landing pages to instant search results."
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Magecube\\InstantSearch\\": "src/app/code/Magecube/InstantSearch/"
+        }
+    }
+}

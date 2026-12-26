@@ -1,0 +1,106 @@
+.magecube-instant-search {
+    position: relative;
+}
+
+.magecube-instant-search__panel {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    z-index: 40;
+    margin-top: 0.35rem;
+    padding: 0.75rem;
+    background: #fff;
+    border: 1px solid #e6e1d8;
+    border-radius: 0.9rem;
+    box-shadow: 0 18px 40px rgba(27, 27, 58, 0.12);
+    max-height: min(70vh, 32rem);
+    overflow: auto;
+}
+
+.magecube-instant-search__heading {
+    margin: 0.35rem 0.4rem 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #5a5a7a;
+}
+
+.magecube-instant-search__product {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: 0.7rem;
+    color: #1b1b3a;
+    text-decoration: none;
+}
+
+.magecube-instant-search__product:hover,
+.magecube-instant-search__product.is-active,
+.magecube-instant-search__link:hover {
+    background: #f7f4ef;
+}
+
+.magecube-instant-search__product img {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 0.45rem;
+    background: #f7f4ef;
+}
+
+.magecube-instant-search__name {
+    display: block;
+    font-weight: 600;
+}
+
+.magecube-instant-search__meta {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: #5a5a7a;
+}
+
+.magecube-instant-search__price {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.magecube-instant-search__link,
+.magecube-instant-search__all,
+.magecube-instant-search__correct {
+    display: block;
+    width: 100%;
+    padding: 0.55rem 0.6rem;
+    border-radius: 0.6rem;
+    color: #1b1b3a;
+    text-align: left;
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+}
+
+.magecube-instant-search__all {
+    margin-top: 0.4rem;
+    font-weight: 700;
+    color: #ee672f;
+}
+
+.magecube-instant-search__correct {
+    margin-bottom: 0.35rem;
+    background: #fff6f1;
+}
+
+.magecube-instant-search__status {
+    margin: 0.35rem 0.4rem;
+    color: #5a5a7a;
+}
+
+@media (max-width: 767px) {
+    .magecube-instant-search__panel {
+        left: 0.5rem;
+        right: 0.5rem;
+    }
+}

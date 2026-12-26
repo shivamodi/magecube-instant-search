@@ -1,0 +1,47 @@
+<?php
+/** @var \Magecube\InstantSearch\Block\Adminhtml\Rule\Edit $block */
+$rule = $block->getRule();
+?>
+<form action="<?= $block->escapeUrl($block->getSaveUrl()) ?>" method="post">
+    <?= $block->getBlockHtml('formkey') ?>
+    <input type="hidden" name="rule_id" value="<?= $rule ? (int) $rule->getRuleId() : 0 ?>">
+    <fieldset class="admin__fieldset">
+        <div class="admin__field">
+            <label class="admin__field-label" for="query_text"><?= $block->escapeHtml(__('Search query')) ?></label>
+            <div class="admin__field-control"><input class="admin__control-text" id="query_text" name="query_text" required value="<?= $block->escapeHtmlAttr($rule ? $rule->getQueryText() : '') ?>"></div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="synonyms"><?= $block->escapeHtml(__('Synonyms')) ?></label>
+            <div class="admin__field-control">
+                <input class="admin__control-text" id="synonyms" name="synonyms" value="<?= $block->escapeHtmlAttr($rule ? $rule->getSynonyms() : '') ?>">
+                <p class="note"><?= $block->escapeHtml(__('Comma-separated terms that should match this query, for example tee, t-shirt.')) ?></p>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="redirect_url"><?= $block->escapeHtml(__('Redirect URL')) ?></label>
+            <div class="admin__field-control">
+                <input class="admin__control-text" id="redirect_url" name="redirect_url" value="<?= $block->escapeHtmlAttr($rule ? $rule->getRedirectUrl() : '') ?>">
+                <p class="note"><?= $block->escapeHtml(__('Optional. Shoppers searching this query go to this URL, for example /brands/magecube.')) ?></p>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="pinned_skus"><?= $block->escapeHtml(__('Pinned SKUs')) ?></label>
+            <div class="admin__field-control">
+                <input class="admin__control-text" id="pinned_skus" name="pinned_skus" value="<?= $block->escapeHtmlAttr($rule ? $rule->getPinnedSkus() : '') ?>">
+                <p class="note"><?= $block->escapeHtml(__('Comma-separated SKUs to show first in autocomplete and search results.')) ?></p>
+            </div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label" for="sort_order"><?= $block->escapeHtml(__('Sort order')) ?></label>
+            <div class="admin__field-control"><input class="admin__control-text" id="sort_order" name="sort_order" type="number" value="<?= $rule ? (int) $rule->getSortOrder() : 0 ?>"></div>
+        </div>
+        <div class="admin__field">
+            <label class="admin__field-label"><?= $block->escapeHtml(__('Active')) ?></label>
+            <div class="admin__field-control"><input type="checkbox" name="is_active" value="1" <?= !$rule || $rule->isActive() ? 'checked' : '' ?>></div>
+        </div>
+    </fieldset>
+    <div class="page-actions">
+        <a href="<?= $block->escapeUrl($block->getBackUrl()) ?>"><?= $block->escapeHtml(__('Back')) ?></a>
+        <button class="action-primary" type="submit"><?= $block->escapeHtml(__('Save rule')) ?></button>
+    </div>
+</form>

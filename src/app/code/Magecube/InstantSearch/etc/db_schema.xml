@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="magecube_search_rule" resource="default" engine="innodb" comment="Magecube Instant Search merchandising rules">
+        <column xsi:type="int" name="rule_id" padding="10" unsigned="true" nullable="false" identity="true" comment="Rule ID"/>
+        <column xsi:type="varchar" name="query_text" nullable="false" length="255" comment="Search query"/>
+        <column xsi:type="varchar" name="synonyms" nullable="true" length="512" comment="Comma-separated synonyms"/>
+        <column xsi:type="varchar" name="redirect_url" nullable="true" length="512" comment="Redirect URL"/>
+        <column xsi:type="varchar" name="pinned_skus" nullable="true" length="512" comment="Comma-separated pinned SKUs"/>
+        <column xsi:type="smallint" name="is_active" padding="5" unsigned="true" nullable="false" identity="false" default="1" comment="Active"/>
+        <column xsi:type="int" name="sort_order" padding="10" unsigned="false" nullable="false" identity="false" default="0" comment="Sort order"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created at"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="rule_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="MAGEECUBE_SEARCH_RULE_QUERY_TEXT">
+            <column name="query_text"/>
+        </constraint>
+        <index referenceId="MAGEECUBE_SEARCH_RULE_IS_ACTIVE_SORT" indexType="btree">
+            <column name="is_active"/>
+            <column name="sort_order"/>
+        </index>
+    </table>
+</schema>

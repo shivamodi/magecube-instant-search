@@ -1,0 +1,256 @@
+<?php
+/**
+ * Hyvä instant search for Magecube OpenSearch autocomplete.
+ */
+
+declare(strict_types=1);
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\LucideIcons;
+use Hyva\Theme\ViewModel\HyvaCsp;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Magento\Search\Helper\Data as SearchHelper;
+
+/** @var Escaper $escaper */
+/** @var Template $block */
+/** @var HyvaCsp $hyvaCsp */
+/** @var ViewModelRegistry $viewModels */
+/** @var LucideIcons $lucideIcons */
+$lucideIcons = $viewModels->require(LucideIcons::class);
+$helper = $this->helper(SearchHelper::class);
+?>
+<script>
+    function initInstantSearch() {
+        return {
+            minSearchLength: <?= (int) $helper->getMinQueryLength() ?>,
+            open: false,
+            loading: false,
+            activeIndex: -1,
+            query: '<?= $escaper->escapeJs($helper->getEscapedQueryText()) ?>',
+            corrected: '',
+            redirect: '',
+            resultUrl: '<?= $escaper->escapeJs($helper->getResultUrl()) ?>',
+            products: [],
+            categories: [],
+            brands: [],
+            timer: null,
+            items() {
+                return [
+                    ...this.products.map(item => ({ type: 'product', ...item })),
+                    ...this.categories.map(item => ({ type: 'category', ...item })),
+                    ...this.brands.map(item => ({ type: 'brand', ...item })),
+                ];
+            },
+            hasResults() {
+                return this.products.length || this.categories.length || this.brands.length || this.corrected;
+            },
+            onInput() {
+                this.clearValidity();
+                this.activeIndex = -1;
+                clearTimeout(this.timer);
+                const term = this.$refs.searchInput.value.trim();
+                this.query = term;
+                if (term.length < Math.min(this.minSearchLength || 3, 2) && term.length < 2) {
+                    this.resetResults();
+                    return;
+                }
+                if (term.length < 2) {
+                    this.resetResults();
+                    return;
+                }
+                this.timer = setTimeout(() => this.fetchResults(term), 180);
+            },
+            fetchResults(term) {
+                this.loading = true;
+                fetch(window.BASE_URL + 'instantsearch/suggest?' + new URLSearchParams({ q: term }), {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => response.json())
+                .then(result => {
+                    this.products = result.products || [];
+                    this.categories = result.categories || [];
+                    this.brands = result.brands || [];
+                    this.corrected = result.corrected || '';
+                    this.redirect = result.redirect || '';
+                    this.resultUrl = result.result_url || this.resultUrl;
+                    this.open = true;
+                })
+                .catch(() => this.resetResults())
+                .finally(() => { this.loading = false; });
+            },
+            resetResults() {
+                this.products = [];
+                this.categories = [];
+                this.brands = [];
+                this.corrected = '';
+                this.redirect = '';
+                this.open = false;
+                this.activeIndex = -1;
+            },
+            search(term) {
+                const search = this.$refs.searchInput;
+                term = term && typeof term === 'string' ? term : search.value;
+                if (term.length < this.minSearchLength) {
+                    search.setCustomValidity('<?= $escaper->escapeJs(
+                        __('Minimum Search query length is %1', $helper->getMinQueryLength())
+                    ) ?>');
+                    search.reportValidity();
+                    return;
+                }
+                search.setCustomValidity('');
+                if (this.redirect) {
+                    window.location.href = this.redirect;
+                    return;
+                }
+                search.value = this.corrected || term;
+                this.$refs.form.submit();
+            },
+            go(url) {
+                if (url) {
+                    window.location.href = url;
+                }
+            },
+            onKeydown(event) {
+                const items = this.items();
+                if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    this.open = true;
+                    this.activeIndex = Math.min(this.activeIndex + 1, items.length - 1);
+                } else if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    this.activeIndex = Math.max(this.activeIndex - 1, -1);
+                } else if (event.key === 'Enter' && this.activeIndex >= 0 && items[this.activeIndex]) {
+                    event.preventDefault();
+                    this.go(items[this.activeIndex].url);
+                } else if (event.key === 'Escape') {
+                    this.resetResults();
+                }
+            },
+            clearValidity() {
+                this.$refs.searchInput.setCustomValidity('');
+            },
+            focusAfterOpen() {
+                this.$el.focus();
+                this.$el.select();
+            },
+            isMac: /Mac|iPod|iPhone|iPad/.test(navigator.platform),
+            textShortcutModifier() {
+                return this.isMac ? '⌘ K' : 'Ctrl+K';
+            },
+        }
+    }
+
+    window.addEventListener('alpine:init', () => {
+        Alpine.data('initInstantSearch', initInstantSearch)
+    }, { once: true })
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>
+<div class="container py-2 mx-auto text-black magecube-instant-search" x-data="initInstantSearch" @click.outside="resetResults">
+    <search title="<?= $escaper->escapeHtmlAttr(__('Store')) ?>" role="search">
+        <form
+            id="search_mini_form"
+            class="form minisearch input-group"
+            action="<?= $escaper->escapeUrl($helper->getResultUrl()) ?>"
+            method="get"
+            @submit.prevent="search"
+            x-ref="form"
+        >
+            <div class="input-group relative grow">
+                <input
+                    id="search"
+                    x-ref="searchInput"
+                    type="search"
+                    autocomplete="off"
+                    name="<?= $escaper->escapeHtmlAttr($helper->getQueryParamName()) ?>"
+                    value="<?= /** @noEscape */ $helper->getEscapedQueryText() ?>"
+                    placeholder="<?= $escaper->escapeHtmlAttr(__('Search products, brands, and categories')) ?>"
+                    maxlength="<?= $escaper->escapeHtmlAttr($helper->getMaxQueryLength()) ?>"
+                    class="form-input grow"
+                    @search-open.window.debounce.10="focusAfterOpen"
+                    @input="onInput"
+                    @focus="query.length >= 2 && fetchResults(query)"
+                    @keydown="onKeydown"
+                    aria-autocomplete="list"
+                    aria-controls="magecube-instant-search-panel"
+                >
+                <label class="sr-only" for="search">
+                    <?= $escaper->escapeHtml(__('Search')) ?>
+                </label>
+                <kbd
+                    class="absolute top-1/2 right-8 -translate-y-1/2 hidden lg:flex
+                        gap-1 bg-white text-black border border-gray-300 rounded px-1 font-sans text-sm"
+                    x-text="textShortcutModifier"
+                ></kbd>
+            </div>
+            <button
+                type="submit"
+                class="btn btn-primary p-2.5 rounded-s-none shrink-0"
+                title="<?= $escaper->escapeHtmlAttr(__('Search')) ?>"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Search')) ?>"
+            >
+                <?= $lucideIcons->searchHtml('', 20, 20, ['aria-hidden' => 'true']); ?>
+            </button>
+        </form>
+    </search>
+
+    <div
+        id="magecube-instant-search-panel"
+        class="magecube-instant-search__panel"
+        x-cloak
+        x-show="open && (loading || hasResults())"
+        role="listbox"
+    >
+        <p class="magecube-instant-search__status" x-show="loading"><?= $escaper->escapeHtml(__('Searching…')) ?></p>
+        <template x-if="corrected">
+            <button type="button" class="magecube-instant-search__correct" @click="search(corrected)">
+                <?= $escaper->escapeHtml(__('Did you mean')) ?>
+                <strong x-text="corrected"></strong>?
+            </button>
+        </template>
+        <template x-if="products.length">
+            <div class="magecube-instant-search__group">
+                <p class="magecube-instant-search__heading"><?= $escaper->escapeHtml(__('Products')) ?></p>
+                <template x-for="(product, index) in products" :key="product.id">
+                    <a
+                        class="magecube-instant-search__product"
+                        :class="{ 'is-active': activeIndex === index }"
+                        :href="product.url"
+                    >
+                        <img :src="product.image" :alt="product.name" width="48" height="48">
+                        <span>
+                            <span class="magecube-instant-search__name" x-text="product.name"></span>
+                            <span class="magecube-instant-search__meta">
+                                <span x-text="product.sku"></span>
+                                <span x-show="product.pinned"><?= $escaper->escapeHtml(__('Featured')) ?></span>
+                            </span>
+                        </span>
+                        <span class="magecube-instant-search__price" x-text="product.price"></span>
+                    </a>
+                </template>
+            </div>
+        </template>
+        <template x-if="categories.length">
+            <div class="magecube-instant-search__group">
+                <p class="magecube-instant-search__heading"><?= $escaper->escapeHtml(__('Categories')) ?></p>
+                <template x-for="category in categories" :key="category.url">
+                    <a class="magecube-instant-search__link" :href="category.url" x-text="category.name"></a>
+                </template>
+            </div>
+        </template>
+        <template x-if="brands.length">
+            <div class="magecube-instant-search__group">
+                <p class="magecube-instant-search__heading"><?= $escaper->escapeHtml(__('Brands')) ?></p>
+                <template x-for="brand in brands" :key="brand.url">
+                    <a class="magecube-instant-search__link" :href="brand.url" x-text="brand.name"></a>
+                </template>
+            </div>
+        </template>
+        <a class="magecube-instant-search__all" :href="resultUrl" x-show="products.length">
+            <?= $escaper->escapeHtml(__('View all results')) ?>
+        </a>
+        <p class="magecube-instant-search__status" x-show="!loading && query.length >= 2 && !hasResults()">
+            <?= $escaper->escapeHtml(__('No matches yet. Try a different search.')) ?>
+        </p>
+    </div>
+</div>
